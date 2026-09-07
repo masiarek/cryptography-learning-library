@@ -1,0 +1,27 @@
+[project]
+name = "cryptography-learning-library"
+version = "0.1.0"
+description = "A runnable learning library about cryptography — one idea per page, every claim backed by a program that runs, published as a searchable site."
+requires-python = ">=3.11"
+dependencies = []
+
+# Not an installable package — just a place to pin the docs toolchain so CI and
+# the local preview resolve the exact same versions from uv.lock.
+[tool.uv]
+package = false
+
+[dependency-groups]
+# The MkDocs site build. To change a docs dependency, edit here and run `uv lock`.
+#
+# Note what is NOT here, and note it twice for this library in particular: the
+# examples have no dependencies at all. No `cryptography`, no `pycryptodome`, no
+# crate. Python examples are stdlib-only (hashlib, hmac, secrets, and pow() for
+# the modular arithmetic), Rust ones compile with bare rustc, and where a real
+# primitive is needed the shell examples call the `openssl` a Mac or an Ubuntu
+# box already ships. That constraint is pedagogy, not asceticism: a library that
+# pip-installs a crypto package teaches you to call it, and this one is about
+# what the call is doing.
+docs = [
+    "mkdocs-material>=9.5",
+    "mkdocs-same-dir==0.1.3",
+]

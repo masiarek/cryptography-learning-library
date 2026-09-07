@@ -1,0 +1,42 @@
+# Every example must run and print exactly what its recorded .out file says — and
+# every lesson page's generated output block must match that run.
+#
+#   examples/*.py   stdlib-only Python: hashlib, hmac, secrets, pow(), int.to_bytes
+#   examples/*.rs   compiled with bare rustc (no cargo, no crates)
+#   examples/*.sh   bash, plus the `openssl` the runner already ships
+#
+# It runs on BOTH Ubuntu and macOS on purpose, and for this library that matrix
+# is doing more work than usual: `/usr/bin/openssl` on a Mac is **LibreSSL**,
+# and on Ubuntu it is **OpenSSL 3**. They agree on every ciphertext and every
+# digest — they must, those are standards — and they disagree about how they
+# PRINT them, and about which subcommands exist at all. An answer key recorded
+# against one of them is a machine-dependent example, which is the one kind no
+# local run can catch. See CONTRIBUTING.md, "Two openssls".
+
+name: examples
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          python3 --version
+          rustc --version
+          bash --version | head -1
+          openssl version
+      - name: Run every example and check it against its answer key
+        run: python3 tools/run_examples.py --check
+      - name: Check that every external link is marked as external
+        run: python3 tools/check_link_style.py

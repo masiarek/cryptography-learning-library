@@ -1,0 +1,52 @@
+1. ANY INPUT, ALWAYS THE SAME SIZE OUT
+   sha256(b''                     ) -> 32 bytes, 256 bits
+   sha256(b'abc'                  ) -> 32 bytes, 256 bits
+   sha256(1,000,000 bytes of 'a'  ) -> 32 bytes, 256 bits
+   A megabyte and an empty string land in the same 32 bytes.
+   So the input cannot be 'in there' -- there is nowhere for it to be.
+
+2. AND IT AGREES WITH THE PUBLISHED VECTORS
+   sha256(b''    ) = e3b0c44298fc1c149afbf4c8996fb924...  matches the NIST vector
+   sha256(b'abc' ) = ba7816bf8f01cfea414140de5dae2223...  matches the NIST vector
+
+3. THERE IS NO SECOND FUNCTION
+   Encryption is a PAIR, and both halves take a key:
+       encrypt(key, message) -> ciphertext
+       decrypt(key, ciphertext) -> message
+   Hashing is one function, and it takes no key at all:
+       sha256(message) -> digest
+   There is no sha256_decrypt. Not 'it is hard'; it does not exist,
+   and could not: 2^256 digests cannot address every possible input.
+
+4. ONE BIT IN, HALF THE BITS OUT
+   sha256(b'...fox') = 9ecb36561341d18eb65484e833efea61edc74b84cf5e6ae1...
+   sha256(b'...foy') = 5b6526fa3a37c7cff561005fed7da80899a431e172e01fd6...
+   bits that differ: 131 of 256 (51%)
+   One letter changed and the digest has nothing in common with the
+   old one. That is the avalanche property, and it is why a digest is
+   a fingerprint: no partial credit, no 'close'.
+
+5. BUT A HASH ON ITS OWN HIDES NOTHING, BECAUSE ANYONE CAN HASH A GUESS
+   stolen from a database:  1c8bfe8f801d79745c4631d09fff36c82aa37fc4cce4fc946683d7b336b63032
+   The attacker cannot reverse it. They do not need to:
+   guess '123456'     -> no
+   guess 'password'   -> no
+   guess '123456789'  -> no
+   guess 'qwerty'     -> no
+   guess 'abc123'     -> no
+   guess 'letmein'    -> MATCH, after 6 tries
+   Ten tries, on a list anybody can download. A real one runs billions
+   per second on a GPU. 'The passwords were hashed' is not a defence;
+   it is the beginning of a sentence -- see chapter 08.
+
+6. THE THREE PROPERTIES ARE THREE DIFFERENT CLAIMS
+   preimage        : given d, find any m with hash(m) = d
+   second preimage : given m1, find m2 != m1 with the same hash
+   collision       : find ANY m1 != m2 that hash alike
+   Collision is much easier than the other two, for every hash, always --
+   the birthday bound. Work needed, roughly:
+   md5     128-bit digest:  preimage 2^128, collision 2^64
+   sha1    160-bit digest:  preimage 2^160, collision 2^80
+   sha256  256-bit digest:  preimage 2^256, collision 2^128
+   That is why MD5 is 'broken' (collisions are found in seconds) and
+   still resists preimages -- both true, and not a contradiction.

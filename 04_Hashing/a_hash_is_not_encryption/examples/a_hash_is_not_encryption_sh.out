@@ -1,0 +1,48 @@
+1. THE PUBLISHED TEST VECTOR, FROM THE COMMAND LINE
+
+$ printf 'abc' | openssl dgst -sha256 -r
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad *stdin
+   ba7816bf...20015ad is NIST's published SHA-256 of 'abc'.
+   Your machine, any machine, any implementation: the same 32 bytes.
+
+2. ANY SIZE IN, ONE SIZE OUT
+
+$ printf '' | openssl dgst -sha256 -binary | wc -c | tr -d ' '
+32
+
+$ head -c 1000000 /dev/zero | openssl dgst -sha256 -binary | wc -c | tr -d ' '
+32
+   Nothing, and a megabyte, both produce 32 bytes.
+
+3. THE DIGEST SIZE IS THE ALGORITHM'S, NOT THE INPUT'S
+
+$ printf 'abc' | openssl dgst -md5 -r
+900150983cd24fb0d6963f7d28e17f72 *stdin
+
+$ printf 'abc' | openssl dgst -sha1 -r
+a9993e364706816aba3e25717850c26c9cd0d89d *stdin
+
+$ printf 'abc' | openssl dgst -sha512 -r
+ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f *stdin
+   16, 20 and 64 bytes. Longer is not 'more encrypted' -- there is no key
+   in any of them. It is how much room a collision has to hide in.
+
+4. ONE BYTE CHANGED, NOTHING IN COMMON
+
+$ printf 'the quick brown fox' | openssl dgst -sha256 -r
+9ecb36561341d18eb65484e833efea61edc74b84cf5e6ae1b81c63533e25fc8f *stdin
+
+$ printf 'the quick brown foy' | openssl dgst -sha256 -r
+5b6526fa3a37c7cff561005fed7da80899a431e172e01fd6ebc3c10975414198 *stdin
+
+5. NOW LOOK AT WHAT ENCRYPTION'S COMMAND LINE NEEDS AND HASHING'S DOES NOT
+
+$ printf 'attack at dawn' | openssl enc -aes-256-cbc -K 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff -iv 000102030405060708090a0b0c0d0e0f | xxd -p
+62aee7f7741010e5b35a0b1383255fa2
+   -K is a key and -iv is an initialisation vector. Take either away and
+   the command refuses. Then run it backwards:
+
+$ printf 'attack at dawn' | openssl enc -aes-256-cbc -K 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff -iv 000102030405060708090a0b0c0d0e0f | openssl enc -d -aes-256-cbc -K 00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff -iv 000102030405060708090a0b0c0d0e0f
+attack at dawn
+   That round trip is what a cipher IS: -d undoes it, given the key.
+   There is no -d for dgst. Not missing -- there is nothing for it to do.
