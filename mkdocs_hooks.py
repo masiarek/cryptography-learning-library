@@ -5,14 +5,18 @@ Three jobs, all about the sidebar:
 1. **Clean chapter labels.** MkDocs derives a section label from the folder name
    on disk, so `02_Classical_Ciphers/` reads as "02 Classical Ciphers". The numeric prefix exists
    to set reading order in a file listing; it should not be visible in the nav.
-   Only *prefixed* folders are relabelled — a lesson folder takes its label from
-   its page's own H1, which is already written the way it should read.
+   Only *prefixed* folders are relabelled from their name — a lesson folder takes
+   its README's own H1 (job 3).
 
 2. **Order the sections.** `NAV_ORDER` states the intended reading order per
    folder, keyed by folder path, listing children by their on-disk name.
 
-3. **Fix acronym labels.** A lesson folder's label is its folder name
-   title-cased, so `hmac_and_constant_time` reads as "Hmac and constant time". `LABEL_OVERRIDES` restores the page's own H1 casing.
+3. **Label lessons from their H1.** Left alone, MkDocs titles a lesson folder
+   from its name, so `hmac_and_constant_time` reads "Hmac and constant time" —
+   and `mkdocs build --strict` passes either way. A lesson folder takes its
+   README's H1 instead, backticks dropped. Until 2026-09-12 this job was done by
+   copying fourteen H1s into `LABEL_OVERRIDES` by hand; that map now holds only
+   a label that is deliberately not the H1.
 
 Why order here rather than by renaming files: a filename is a permanent URL.
 Renumbering `03_` to `04_` to insert a lesson would move every page after it and
@@ -45,27 +49,13 @@ FIXUPS = {
     "Of": "of",
 }
 
-# Lesson folders whose sidebar label the title-caser gets wrong, because the
-# name holds an acronym: MkDocs turns `aes_modes` into "Aes modes". Each
-# value is that page's own H1 casing, so the tree and the page agree. Keyed by
-# on-disk folder name -- a folder name is a permanent URL, so the fix belongs
-# here rather than in a rename. Like NAV_ORDER, an entry naming a folder that no
-# longer exists is a silent no-op.
+# Lesson folders whose sidebar label is deliberately not their H1. Every other
+# lesson folder is labelled with its README's H1, backticks dropped -- see
+# `_visit`. Keyed by on-disk folder name -- a folder name is a permanent URL, so
+# the fix belongs here rather than in a rename. Like NAV_ORDER, an entry naming a
+# folder that no longer exists is a silent no-op, which tools/check_nav_chain.py
+# reports.
 LABEL_OVERRIDES: dict[str, str] = {
-    "what_a_key_is": "What a key is",
-    "kerckhoffs": "Kerckhoffs's principle",
-    "frequency_analysis": "Breaking a cipher by counting",
-    "one_time_pad": "The one-time pad",
-    "random_is_not_secret": "random is not secrets",
-    "a_hash_is_not_encryption": "A hash is not encryption",
-    "hmac_and_constant_time": "HMAC, and comparing in constant time",
-    "aes_modes": "AES has no modes — you pick one",
-    "ecb_leaks": "ECB leaks the picture",
-    "diffie_hellman_by_hand": "Diffie–Hellman by hand",
-    "rsa_by_hand": "RSA by hand, and why textbook RSA is broken",
-    "tls_handshake": "What a TLS handshake actually does",
-    "jwt": "JWT, and the alg:none hole",
-    "sap_crypto": "Cryptography in SAP",
     "post_quantum": "Post-quantum, and what \"harvest now\" means",
 }
 
@@ -123,7 +113,10 @@ NAV_ORDER: dict[str, list[str]] = {
 def _label(name: str) -> str:
     """Folder name on disk -> sidebar label."""
     words = PREFIX.sub("", name).replace("_", " ").replace("-", " ").split()
-    out = [FIXUPS.get(w.capitalize(), w.capitalize()) for w in words]
+    # A word capitalised past its first letter is spelled that way on purpose:
+    # capitalize() turned `06_Integrity_and_MACs` into "Integrity and Macs".
+    out = [w if w[1:] != w[1:].lower() else FIXUPS.get(w.capitalize(), w.capitalize())
+           for w in words]
     if out:
         out[0] = out[0][0].upper() + out[0][1:]
     return " ".join(out)
@@ -163,19 +156,39 @@ def _order_key(path: str, name: str) -> tuple[int, str]:
     return (len(listed), name.lower())
 
 
+def _readme_h1(section) -> str:
+    """The H1 of a section's own README.md, read from disk ("" if it has none).
+
+    Read from disk because MkDocs fills in a page's title only when it renders
+    the page, long after `on_nav`. Backticks are dropped: the sidebar prints
+    them as literal characters.
+    """
+    for child in section.children:
+        page_file = getattr(child, "file", None)
+        if page_file is None or page_file.src_uri.rsplit("/", 1)[-1] != "README.md":
+            continue
+        with open(page_file.abs_src_path, encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("# "):
+                    return line[2:].strip().replace("`", "")
+    return ""
+
+
 def _visit(items: list, path: str, depth: int) -> None:
     for child in items:
         if not _is_section(child):
             continue
         name = _on_disk_name(child, depth)
-        # Only a numbered chapter folder gets relabelled. A lesson folder's
-        # section label already comes from its page H1, which is authored prose;
-        # title-casing it here would turn "Significant figures" into
-        # "Significant Figures" and fight the page it points at.
+        # A numbered chapter folder is relabelled from its name. A lesson folder
+        # takes its README's H1, which is authored prose, unless LABEL_OVERRIDES
+        # names a label for it. Title-casing the folder name instead would fight
+        # the page it points at ("Significant Figures").
         if name in LABEL_OVERRIDES:
             child.title = LABEL_OVERRIDES[name]
         elif PREFIX.match(name):
             child.title = _label(name)
+        else:
+            child.title = _readme_h1(child) or child.title
 
     items.sort(key=lambda c: _order_key(path, _on_disk_name(c, depth)))
 
