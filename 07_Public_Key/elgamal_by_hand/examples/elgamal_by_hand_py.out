@@ -1,0 +1,55 @@
+1. THE PUBLIC NUMBERS
+   p = 23 (a prime, = 2 x 11 + 1), g = 4
+   Powers of g, mod p:
+   k       0   1   2   3   4   5   6   7   8   9  10  11
+   g^k     1   4  16  18   3  12   2   8   9  13   6   1
+   g^11 = 1, so the powers repeat after exactly 11 steps.
+   Exponents only matter mod 11; that will be the limit in section 7.
+
+2. A KEY PAIR
+   secret key x = 3
+   public key h = g^x = 4^3 mod 23 = 18
+   Anyone may know p, g and h. Only the key holder knows x.
+
+3. LOCK TWO NUMBERS: c = (g^r, g^m * h^r)
+   m = 2, nonce r = 5:  a = 4^5 = 12;  b = 4^2 * 18^5 = 16 * 3 mod 23 =  2  ->  (12, 2)
+   m = 3, nonce r = 7:  a = 4^7 =  8;  b = 4^3 * 18^7 = 18 * 6 mod 23 = 16  ->  (8, 16)
+   a is the sender's half of a Diffie-Hellman exchange; h^r is the
+   shared secret, used once as a mask over g^m.
+
+4. OPEN ONE LOCK WITH THE SECRET KEY
+   mask = a^x = 12^3 mod 23 = 3   (the same h^r the sender used)
+   divide it out: 3^-1 mod 23 = 8, and 2 * 8 mod 23 = 16
+   16 = 4^2, so the locked number was 2.
+
+5. MULTIPLY THE LOCKS, AND THE NUMBERS ADD
+   (12, 2) x (8, 16) = (12 * 8 mod 23, 2 * 16 mod 23) = (4, 9)
+   open it: mask = 4^3 mod 23 = 18, unmasked = 12 = 4^5
+   so the total is 5, and neither lock was opened to get it.
+   Why: g^2 h^5 x g^3 h^7 = g^(2+3) h^(5+7). The product IS the lock of
+   5 with nonce 12: lock(5, 12) = (4, 9), the same pair.
+
+6. WHY m GOES IN THE EXPONENT
+   Textbook ElGamal locks m itself, as (g^r, m * h^r): (12, 6) and (8, 18).
+   Their product (4, 16) opens to 6: 2 x 3, not 2 + 3.
+   Putting g^m in place of m turns that multiplication into addition,
+   because multiplying powers adds their exponents. The price is that
+   opening ends in g^m, and recovering m means counting powers of g.
+
+7. WHERE COUNTING POWERS STOPS
+   Lock 6 and 7, multiply, open: g^13 = 16 = 4^2.
+   The total 13 came back as 2: exponents wrap at 11, and 13 mod 11 = 2.
+   A real system keeps every total far below q, and still has to search
+   for m, so this only works because vote totals are small numbers.
+
+8. A REUSED NONCE LEAKS
+   Lock 2 and 3 with the same nonce r = 5: (12, 2) and (12, 8).
+   The two a values are equal (12), which anyone can see. Then
+   b2 / b1 = 8 * 2^-1 mod 23 = 4 = 4^1: the difference, 1, with no key at all.
+
+9. THIS TOY HIDES NOTHING
+   Find x from the public h = 18: try x = 0, 1, 2, ... -> x = 3, after 4 tries.
+   With p = 23 there are only 11 keys. The same search against a
+   4096-bit p is the discrete-log problem, which no known method
+   solves in practice.
+   The arithmetic on this page is real; the secrecy is not.

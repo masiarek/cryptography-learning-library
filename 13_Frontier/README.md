@@ -6,7 +6,7 @@ Three things get talked about as though they had arrived, and they are at three 
 
 - **Post-quantum** — standardised (ML-KEM and ML-DSA, FIPS 2024) and already shipping in TLS. The urgency is *harvest now, decrypt later*: traffic recorded today, opened when a machine exists.
 - **Zero-knowledge proofs** — deployed, in a narrow set of places, and genuinely doing what it says.
-- **Fully homomorphic encryption** — real, correct, and still orders of magnitude too slow for most of what it is pitched for.
+- **Fully homomorphic encryption** — real, correct, and still orders of magnitude too slow for most of what it is pitched for. Do not confuse it with *partially* homomorphic encryption, which does one operation and has counted votes for years: [ElGamal by hand](../07_Public_Key/elgamal_by_hand/README.md) adds two encrypted numbers with p = 23.
 
 ## The pages
 

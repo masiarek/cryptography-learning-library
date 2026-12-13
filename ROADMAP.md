@@ -12,6 +12,7 @@ The library was started on **2026-09-07** with the full chapter spine and every 
 |---|---|
 | [Breaking a cipher by counting](02_Classical_Ciphers/frequency_analysis/README.md) | **written, 2026-09-07** — Python; 26! keys broken without trying one, and the program catches its own frequency guess being wrong and corrects it from a crib |
 | [A hash is not encryption](04_Hashing/a_hash_is_not_encryption/README.md) | **written, 2026-09-07** — Python and shell; digests checked against NIST vectors in the program, and every `openssl` line verified byte-identical under LibreSSL and OpenSSL 3 |
+| [ElGamal by hand, and how locked numbers add](07_Public_Key/elgamal_by_hand/README.md) | **written, 2026-12-13** — Python; p = 23, two numbers locked and added by multiplying, every printed claim also asserted in the program, and the three ways it fails (wraparound, a reused nonce, a key found in four tries) shown rather than stated |
 | Every other page listed in a chapter README | stub — the questions are written down, no example behind it yet |
 
 ## What is next, in order

@@ -12,6 +12,7 @@ It is worth doing by hand once with small numbers, because the mechanism is genu
 |---|---|---|---|
 | 1 | [Diffie–Hellman by hand](diffie_hellman_by_hand/README.md) | How do two strangers agree on a secret in public? | *planned* |
 | 2 | [RSA by hand, and why textbook RSA is broken](rsa_by_hand/README.md) | How does one key undo the other — and why is textbook RSA broken? | *planned* |
+| 3 | [ElGamal by hand, and how locked numbers add](elgamal_by_hand/README.md) | How can anyone add two encrypted numbers without opening either? | **written** |
 
 Every page above is a plan until its row says written; see [ROADMAP.md](../ROADMAP.md).
 

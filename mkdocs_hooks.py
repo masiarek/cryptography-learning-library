@@ -107,6 +107,14 @@ NAV_ORDER: dict[str, list[str]] = {
         "README.md",
         "hmac_and_constant_time",
     ],
+    # The order of the chapter README's table; ElGamal is Diffie-Hellman with
+    # the message riding along, so it comes after the exchange it is built from.
+    "07_Public_Key": [
+        "README.md",
+        "diffie_hellman_by_hand",
+        "rsa_by_hand",
+        "elgamal_by_hand",
+    ],
 }
 
 
